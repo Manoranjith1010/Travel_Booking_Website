@@ -23,7 +23,22 @@ const clientDistPath = path.join(__dirname, '../client/dist');
 const app = express();
 const port = process.env.PORT || 4000;
 
-app.use(helmet());
+app.use(
+  helmet({
+    // The API can serve the built SPA in single-service deploys, and package
+    // images are loaded from https://images.unsplash.com. Relax the default
+    // CSP so cross-origin images/fonts and API calls aren't blocked.
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        'img-src': ["'self'", 'data:', 'https:'],
+        'font-src': ["'self'", 'data:', 'https:'],
+        'connect-src': ["'self'", 'https:'],
+      },
+    },
+    crossOriginEmbedderPolicy: false,
+  }),
+);
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
 app.use(morgan('dev'));
